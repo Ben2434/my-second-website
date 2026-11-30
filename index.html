@@ -77,13 +77,143 @@
             border-radius: 1rem;
             pointer-events: none;
         }
+        /* 雙頁切換過渡 */
+        .page-enter {
+            animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .page-enter, .animate-fade-in, .animate-float {
+                animation: none !important;
+            }
+        }
     </style>
 </head>
-<body class="fontaine-pattern min-h-screen flex flex-col justify-between text-slate-800 antialiased selection:bg-sky-200 selection:text-sky-900">
+<body class="fontaine-pattern min-h-screen text-slate-800 antialiased selection:bg-sky-200 selection:text-sky-900">
+
+    <!-- ========================================== -->
+    <!-- 第一頁：歌劇院封面頁                        -->
+    <!-- ========================================== -->
+    <section id="cover-page">
+      <div class="relative min-h-screen w-full flex flex-col justify-between overflow-hidden bg-slate-950 text-amber-50">
+        <!-- 封面背景照片與 fallback 漸層 -->
+        <div class="absolute inset-0 bg-gradient-to-br from-slate-950 via-stone-900 to-slate-950" aria-hidden="true">
+            <img
+                src="/assets/aistudio/53084694445_9a397175e1_h_65f06db7.jpg"
+                alt="歐庇克萊歌劇院審判庭實景"
+                referrerpolicy="no-referrer"
+                class="w-full h-full object-cover object-center scale-[1.01] brightness-[1.20]"
+                onerror="this.style.display='none'"
+            >
+            <!-- 多層對比遮罩（較輕薄以保留提升兩成後的明亮燈光層次） -->
+            <div class="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-slate-950/30 to-slate-950/80"></div>
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(15,23,42,0.08)_0%,rgba(2,6,23,0.62)_100%)]"></div>
+        </div>
+
+        <!-- 封面頂部導覽列 -->
+        <header class="relative z-10 w-full max-w-6xl mx-auto px-6 py-6 flex items-center justify-between gap-6 border-b border-amber-200/15">
+            <span class="font-serif text-lg sm:text-xl font-bold tracking-wider text-amber-100 whitespace-nowrap shrink-0">
+                歐庇克萊歌劇院
+            </span>
+            <div class="flex items-center gap-6 shrink-0">
+                <span class="hidden sm:inline text-xs tracking-widest text-amber-200/75 whitespace-nowrap">
+                    第 1 頁 / 共 2 頁 · 序幕封面
+                </span>
+                <button
+                    type="button"
+                    onclick="goToPage('trial')"
+                    class="px-4 py-2 min-h-[40px] rounded-lg border border-amber-300/40 bg-slate-950/55 hover:bg-amber-500/20 text-amber-100 text-xs sm:text-sm font-medium tracking-wide transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                >
+                    前往審判視角
+                </button>
+            </div>
+        </header>
+
+        <!-- 封面中央主視覺文案 -->
+        <main class="relative z-10 flex-grow flex flex-col items-center justify-center px-6 py-12 text-center max-w-3xl mx-auto">
+            <p class="text-xs sm:text-sm tracking-[0.22em] text-amber-200/90 font-medium mb-5">
+                楓丹廷 · 特別審判庭 · 第五幕「罪人舞步旋」
+            </p>
+
+            <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-white tracking-wide leading-tight [text-wrap:balance] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+                水神芙寧娜的審判
+            </h1>
+
+            <div class="w-24 h-px bg-gradient-to-r from-transparent via-amber-300/80 to-transparent my-6" aria-hidden="true"></div>
+
+            <p class="text-base sm:text-lg text-slate-200/95 leading-relaxed sm:leading-loose max-w-xl mx-auto [text-wrap:balance] drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+                在無數雙眼睛的注視下，這場持續了五百年的華麗歌劇即將迎來終幕。<br class="hidden sm:inline">
+                推開審判庭的大門，切換三重視角，親眼見證臺上榮光與臺下孤獨的真相。
+            </p>
+
+            <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button
+                    type="button"
+                    onclick="goToPage('trial')"
+                    class="group inline-flex items-center justify-center gap-3 px-8 py-4 min-h-[48px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-base sm:text-lg tracking-wide shadow-[0_12px_32px_rgba(217,119,6,0.35)] transition-all duration-200 active:scale-95 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300"
+                >
+                    <span>進入審判庭</span>
+                    <svg class="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </button>
+            </div>
+        </main>
+
+        <!-- 封面頁尾導引 -->
+        <footer class="relative z-10 w-full max-w-6xl mx-auto px-6 py-6 border-t border-amber-200/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-300/80">
+            <div class="flex items-center gap-3 flex-wrap justify-center">
+                <span>三重視角篇章</span>
+                <span aria-hidden="true">·</span>
+                <span>指控與質疑</span>
+                <span aria-hidden="true">·</span>
+                <span>偽裝與辯解</span>
+                <span aria-hidden="true">·</span>
+                <span>窺探內心</span>
+            </div>
+            <span>《原神》楓丹魔神任務互動劇情體驗</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 第二頁：三重視角互動審判頁                  -->
+    <!-- ========================================== -->
+    <div id="trial-page" class="hidden">
+      <div class="relative min-h-screen flex flex-col justify-between overflow-hidden bg-slate-950">
+
+    <!-- 三重視角共用背景照片與情境遮罩 -->
+    <div class="fixed inset-0 z-0 bg-gradient-to-br from-slate-950 via-stone-900 to-slate-950 pointer-events-none" aria-hidden="true">
+        <img
+            src="/assets/aistudio/Gio4qUrIaAkXCvlM3E3YiMEsA-I2yrhMgUs-NwZVEt0AMdm9J2ucMaHHsatmRJGoGcyerk6vSHUIZPw0oOI1P1GptZ9Hl61aBbGUDgU5JaHFRWReDygZ0JQK3pI6VIMRxFXvLJyOtloH6Le_gpUbYu27Ay8Q5E77jqaO-YZHxlSZCluC3Iyy_gImzk7Hty5Z_1a95cdab.jpg"
+            alt="歐庇克萊歌劇院管風琴與審判席全景"
+            referrerpolicy="no-referrer"
+            class="w-full h-full object-cover object-center"
+            onerror="this.style.display='none'"
+        >
+        <div id="trial-scrim" class="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-slate-950/40 to-slate-950/70 transition-colors duration-500"></div>
+    </div>
+
+    <!-- 頂部返回封面與頁數導覽列 -->
+    <nav id="trial-topbar" class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-4">
+        <button
+            type="button"
+            id="back-cover-btn"
+            onclick="goToPage('cover')"
+            class="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl bg-slate-950/60 hover:bg-slate-900/85 text-amber-100 border border-amber-200/30 shadow-sm text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+        >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 17l-5-5m0 0l5-5m-5 5h12"/>
+            </svg>
+            <span>返回封面</span>
+        </button>
+        <span id="trial-page-indicator" class="text-xs font-medium tracking-wider text-amber-100/85 whitespace-nowrap">
+            第 2 頁 / 共 2 頁 · 三重視角
+        </span>
+    </nav>
 
     <!-- 頂部歌劇院裝飾標頭 -->
-    <header class="w-full pt-6 pb-4 px-4 text-center">
-        <div class="inline-flex items-center justify-center space-x-2 px-4 py-1.5 rounded-full bg-white/80 backdrop-blur-sm border border-amber-300/60 shadow-sm mb-3">
+    <header class="relative z-10 w-full pt-3 pb-4 px-4 text-center">
+        <div class="inline-flex items-center justify-center space-x-2 px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-sm border border-amber-300/60 shadow-sm mb-3">
             <!-- 水元素 SVG 圖示 -->
             <svg class="w-4 h-4 text-sky-600" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
@@ -93,16 +223,16 @@
                 <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
             </svg>
         </div>
-        <h1 id="main-title" class="font-serif text-2xl sm:text-4xl font-bold text-slate-900 tracking-wide transition-colors duration-500">
+        <h1 id="main-title" class="font-serif text-2xl sm:text-4xl font-bold text-white tracking-wide transition-colors duration-500 drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
             水神芙寧娜的審判
         </h1>
-        <p id="sub-title" class="mt-2 text-sm sm:text-base text-slate-600 max-w-xl mx-auto transition-colors duration-500">
+        <p id="sub-title" class="mt-2 text-sm sm:text-base text-slate-200 max-w-xl mx-auto transition-colors duration-500 drop-shadow-[0_1px_8px_rgba(0,0,0,0.75)]">
             在無數雙眼睛的注視下，選擇不同的視角，見證這場持續了五百年的華麗歌劇與孤獨真相。
         </p>
     </header>
 
     <!-- 主要互動區域 -->
-    <main class="flex-grow flex flex-col items-center justify-center px-4 py-4 w-full max-w-3xl mx-auto">
+    <main class="relative z-10 flex-grow flex flex-col items-center justify-center px-4 py-4 w-full max-w-3xl mx-auto">
         
         <!-- 三大視角選擇按鈕區 -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 w-full mb-6">
@@ -215,9 +345,12 @@
     </main>
 
     <!-- 頁尾說明 -->
-    <footer class="w-full py-5 px-4 text-center text-xs text-slate-400">
+    <footer class="relative z-10 w-full py-5 px-4 text-center text-xs text-slate-300/80">
         <p id="footer-text">《原神》楓丹魔神任務第四章・第五幕「罪人舞步旋」互動劇情體驗</p>
     </footer>
+
+      </div>
+    </div>
 
     <script>
         // ==========================================
@@ -320,14 +453,55 @@
         };
 
         // ==========================================
-        // 2. 狀態管理 (追蹤目前選擇的視角與進度索引)
+        // 2. 狀態管理 (雙頁導覽 + 視角進度索引)
         // ==========================================
+        let currentPage = 'cover';
         let currentCategory = null;
         let currentIndices = {
             accuse: -1,
             disguise: -1,
             inner: -1
         };
+
+        function goToPage(page, updateHash = true) {
+            const coverPage = document.getElementById('cover-page');
+            const trialPage = document.getElementById('trial-page');
+            currentPage = page === 'trial' ? 'trial' : 'cover';
+
+            if (currentPage === 'trial') {
+                coverPage.classList.add('hidden');
+                trialPage.classList.remove('hidden', 'page-enter');
+                void trialPage.offsetWidth;
+                trialPage.classList.add('page-enter');
+
+                if (updateHash && window.location.hash !== '#trial') {
+                    window.location.hash = 'trial';
+                }
+            } else {
+                trialPage.classList.add('hidden');
+                coverPage.classList.remove('hidden', 'page-enter');
+                void coverPage.offsetWidth;
+                coverPage.classList.add('page-enter');
+                document.body.classList.remove('inner-space-theme');
+
+                if (updateHash && window.location.hash !== '#cover') {
+                    window.location.hash = 'cover';
+                }
+            }
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+
+        window.addEventListener('hashchange', () => {
+            const target = window.location.hash === '#trial' ? 'trial' : 'cover';
+            if (target !== currentPage) {
+                goToPage(target, false);
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const initialPage = window.location.hash === '#trial' ? 'trial' : 'cover';
+            goToPage(initialPage, false);
+        });
 
         // ==========================================
         // 3. 互動邏輯與主題切換
@@ -386,17 +560,26 @@
             const nextBtn = document.getElementById('next-btn');
             const footerText = document.getElementById('footer-text');
 
+            const backCoverBtn = document.getElementById('back-cover-btn');
+            const trialPageIndicator = document.getElementById('trial-page-indicator');
+            const trialScrim = document.getElementById('trial-scrim');
+
             // 重置三個按鈕的選中邊框狀態
             ['accuse', 'disguise', 'inner'].forEach(key => {
                 const btn = document.getElementById(`btn-${key}`);
                 btn.classList.remove('ring-4', 'ring-rose-200', 'ring-sky-200', 'ring-indigo-300', 'border-rose-500', 'border-sky-500', 'border-indigo-500');
             });
 
+            // 三個視角一律保留上傳的歌劇院照片為背景，僅透過半透明遮罩調整氛圍
+            body.classList.remove('inner-space-theme');
+
             if (category === 'inner') {
-                // 【窺探內心】：切換為深邃的水鏡意識空間氛圍
-                body.classList.add('inner-space-theme');
-                mainTitle.className = "font-serif text-2xl sm:text-4xl font-bold text-sky-100 tracking-wide transition-colors duration-500";
-                subTitle.className = "mt-2 text-sm sm:text-base text-sky-300/80 max-w-xl mx-auto transition-colors duration-500";
+                // 【窺探內心】：深海藍微光半透明遮罩，仍清楚保留歌劇院背景照片
+                trialScrim.className = "absolute inset-0 bg-gradient-to-b from-slate-950/75 via-sky-950/55 to-slate-950/80 transition-colors duration-500";
+                backCoverBtn.className = "inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl bg-slate-900/75 hover:bg-slate-800 text-sky-200 border border-sky-400/35 shadow-sm text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400";
+                trialPageIndicator.className = "text-xs font-medium tracking-wider text-sky-200/85 whitespace-nowrap";
+                mainTitle.className = "font-serif text-2xl sm:text-4xl font-bold text-sky-100 tracking-wide transition-colors duration-500 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]";
+                subTitle.className = "mt-2 text-sm sm:text-base text-sky-200/90 max-w-xl mx-auto transition-colors duration-500 drop-shadow-[0_1px_8px_rgba(0,0,0,0.75)]";
                 
                 stageCard.className = "ornate-border w-full bg-slate-900/90 backdrop-blur-md rounded-3xl p-6 sm:p-9 shadow-2xl border border-sky-500/30 transition-all duration-500";
                 cardHeaderBar.className = "flex flex-wrap items-center justify-between gap-2 mb-5 pb-3 border-b border-sky-800/60";
@@ -411,19 +594,23 @@
                 reasonText.className = "text-sm sm:text-base font-medium text-sky-100";
                 
                 nextBtn.className = "inline-flex items-center space-x-1.5 text-xs sm:text-sm font-bold px-4 py-2 rounded-xl bg-sky-900/70 hover:bg-sky-800 text-sky-200 border border-sky-500/30 transition-all active:scale-95 cursor-pointer";
-                footerText.className = "text-sky-400/60";
+                footerText.className = "text-sky-200/70";
 
                 document.getElementById('btn-inner').classList.add('ring-4', 'ring-indigo-300', 'border-indigo-500');
 
             } else {
-                // 【指控與質疑】或【偽裝與辯解】：維持明亮的楓丹歌劇院風格
-                body.classList.remove('inner-space-theme');
-                mainTitle.className = "font-serif text-2xl sm:text-4xl font-bold text-slate-900 tracking-wide transition-colors duration-500";
-                subTitle.className = "mt-2 text-sm sm:text-base text-slate-600 max-w-xl mx-auto transition-colors duration-500";
+                // 【指控與質疑】或【偽裝與辯解】：以歌劇院全景照片為背景搭配溫潤微暗遮罩
+                trialScrim.className = category === 'accuse'
+                    ? "absolute inset-0 bg-gradient-to-b from-slate-950/60 via-rose-950/30 to-slate-950/70 transition-colors duration-500"
+                    : "absolute inset-0 bg-gradient-to-b from-slate-950/55 via-sky-950/25 to-slate-950/65 transition-colors duration-500";
+                backCoverBtn.className = "inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl bg-slate-950/60 hover:bg-slate-900/85 text-amber-100 border border-amber-200/30 shadow-sm text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300";
+                trialPageIndicator.className = "text-xs font-medium tracking-wider text-amber-100/85 whitespace-nowrap";
+                mainTitle.className = "font-serif text-2xl sm:text-4xl font-bold text-white tracking-wide transition-colors duration-500 drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]";
+                subTitle.className = "mt-2 text-sm sm:text-base text-slate-200 max-w-xl mx-auto transition-colors duration-500 drop-shadow-[0_1px_8px_rgba(0,0,0,0.75)]";
                 
                 stageCard.className = "ornate-border w-full bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-9 shadow-xl border border-slate-200/80 transition-all duration-500";
                 cardHeaderBar.className = "flex flex-wrap items-center justify-between gap-2 mb-5 pb-3 border-b border-slate-200/70";
-                footerText.className = "text-slate-400";
+                footerText.className = "text-slate-300/80";
 
                 if (category === 'accuse') {
                     // 控方視角：緋紅與琥珀金警示色調
