@@ -81,8 +81,25 @@
         .page-enter {
             animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
+        /* 視覺小說打字機游標與場景轉場 */
+        @keyframes blinkCaret {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+        .vn-caret {
+            display: inline-block;
+            width: 2px;
+            height: 1.05em;
+            margin-left: 3px;
+            vertical-align: -0.15em;
+            background-color: currentColor;
+            animation: blinkCaret 0.9s infinite;
+        }
+        .vn-scene-fade {
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
         @media (prefers-reduced-motion: reduce) {
-            .page-enter, .animate-fade-in, .animate-float {
+            .page-enter, .animate-fade-in, .animate-float, .vn-scene-fade, .vn-caret {
                 animation: none !important;
             }
         }
@@ -118,13 +135,6 @@
                 <span class="hidden sm:inline text-xs tracking-widest text-amber-200/75 whitespace-nowrap">
                     第 1 頁 / 共 2 頁 · 序幕封面
                 </span>
-                <button
-                    type="button"
-                    onclick="goToPage('trial')"
-                    class="px-4 py-2 min-h-[40px] rounded-lg border border-amber-300/40 bg-slate-950/55 hover:bg-amber-500/20 text-amber-100 text-xs sm:text-sm font-medium tracking-wide transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
-                >
-                    前往審判視角
-                </button>
             </div>
         </header>
 
@@ -193,8 +203,8 @@
         <div id="trial-scrim" class="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-slate-950/40 to-slate-950/70 transition-colors duration-500"></div>
     </div>
 
-    <!-- 頂部返回封面與頁數導覽列 -->
-    <nav id="trial-topbar" class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-4">
+    <!-- 頂部返回封面與頁數／章節導覽列 -->
+    <nav id="trial-topbar" class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-2 flex flex-wrap items-center justify-between gap-3">
         <button
             type="button"
             id="back-cover-btn"
@@ -206,33 +216,48 @@
             </svg>
             <span>返回封面</span>
         </button>
-        <span id="trial-page-indicator" class="text-xs font-medium tracking-wider text-amber-100/85 whitespace-nowrap">
-            第 2 頁 / 共 2 頁 · 三重視角
+
+        <!-- 審判視角 / 後續審判 分段切換 -->
+        <div class="inline-flex items-center p-1.5 rounded-2xl bg-slate-950/65 border border-amber-200/25 backdrop-blur-md shadow-sm">
+            <button
+                type="button"
+                id="tab-perspectives"
+                onclick="switchTrialMode('perspectives')"
+                class="px-5 sm:px-6 py-2.5 min-h-[54px] rounded-xl text-base sm:text-lg font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer bg-amber-500 text-slate-950"
+            >
+                三重視角審判
+            </button>
+            <button
+                type="button"
+                id="tab-vn"
+                onclick="switchTrialMode('vn')"
+                class="px-5 sm:px-6 py-2.5 min-h-[54px] rounded-xl text-base sm:text-lg font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer text-amber-100/85 hover:text-white"
+            >
+                後續審判
+            </button>
+        </div>
+
+        <span id="trial-page-indicator" class="hidden sm:inline text-xs font-medium tracking-wider text-amber-100/85 whitespace-nowrap">
+            第 2 頁 / 共 2 頁 · 審判與終幕
         </span>
     </nav>
 
     <!-- 頂部歌劇院裝飾標頭 -->
     <header class="relative z-10 w-full pt-3 pb-4 px-4 text-center">
-        <div class="inline-flex items-center justify-center space-x-2 px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-sm border border-amber-300/60 shadow-sm mb-3">
-            <!-- 水元素 SVG 圖示 -->
-            <svg class="w-4 h-4 text-sky-600" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-            </svg>
-            <span id="header-badge" class="text-xs font-bold tracking-widest text-amber-700 uppercase">歐庇克萊歌劇院・特別審判庭</span>
-            <svg class="w-4 h-4 text-sky-600" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-            </svg>
-        </div>
-        <h1 id="main-title" class="font-serif text-2xl sm:text-4xl font-bold text-white tracking-wide transition-colors duration-500 drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
+        <p id="header-badge" class="text-xs font-bold tracking-[0.2em] text-amber-200/90 mb-2 drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">
+            歐庇克萊歌劇院 · 特別審判庭
+        </p>
+        <h1 id="main-title" class="font-serif text-2xl sm:text-4xl font-bold text-white tracking-wide transition-colors duration-500 drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)] [text-wrap:balance]">
             水神芙寧娜的審判
         </h1>
         <p id="sub-title" class="mt-2 text-sm sm:text-base text-slate-200 max-w-xl mx-auto transition-colors duration-500 drop-shadow-[0_1px_8px_rgba(0,0,0,0.75)]">
-            在無數雙眼睛的注視下，選擇不同的視角，見證這場持續了五百年的華麗歌劇與孤獨真相。
+            依循《罪人舞步旋》的法庭脈絡切換三重視角，並在宣判後進入視覺小說延續神座與她的後續命運。
         </p>
     </header>
 
     <!-- 主要互動區域 -->
     <main class="relative z-10 flex-grow flex flex-col items-center justify-center px-4 py-4 w-full max-w-3xl mx-auto">
+        <div id="perspectives-view" class="w-full">
         
         <!-- 三大視角選擇按鈕區 -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 w-full mb-6">
@@ -296,11 +321,11 @@
             <div id="content-state" class="hidden">
                 <!-- 頂部標籤與計數器 -->
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-3 border-b border-slate-200/70" id="card-header-bar">
-                    <span id="role-tag" class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wide">
+                    <span id="role-tag" class="text-xs sm:text-sm font-bold tracking-wide">
                         角色標籤
                     </span>
-                    <span id="progress-indicator" class="text-xs font-medium text-slate-400">
-                        劇情片段 1 / 5
+                    <span id="progress-indicator" class="text-xs font-medium text-slate-500 tabular-nums">
+                        劇情進度 1 / 5
                     </span>
                 </div>
 
@@ -309,7 +334,7 @@
                     <h3 id="event-title" class="font-serif text-lg sm:text-xl font-bold mb-3">
                         事件標題
                     </h3>
-                    <blockquote id="event-dialogue" class="text-base sm:text-lg leading-relaxed sm:leading-loose font-medium p-4 sm:p-5 rounded-2xl border-l-4">
+                    <blockquote id="event-dialogue" class="text-base sm:text-lg leading-relaxed sm:leading-loose font-medium p-4 sm:p-5 rounded-2xl border transition-colors duration-300">
                         「這裡會顯示台詞與劇情描述……」
                     </blockquote>
                 </div>
@@ -320,7 +345,7 @@
                         <!-- 動態圖示 -->
                     </div>
                     <div class="flex-grow">
-                        <div id="reason-label" class="text-xs font-bold uppercase tracking-wider mb-0.5">
+                        <div id="reason-label" class="text-xs font-bold tracking-wider mb-0.5">
                             狀態評估
                         </div>
                         <p id="reason-text" class="text-sm sm:text-base font-medium">
@@ -329,10 +354,17 @@
                     </div>
                 </div>
 
-                <!-- 底部操作提示：推進下一個劇情 -->
-                <div class="mt-6 flex justify-end">
-                    <button onclick="nextCurrentPerspective()" id="next-btn"
-                        class="inline-flex items-center space-x-1.5 text-xs sm:text-sm font-bold px-4 py-2 rounded-xl transition-all active:scale-95 cursor-pointer">
+                <!-- 底部操作列：返回上一幕 / 推進劇情 -->
+                <div id="perspective-actions" class="mt-6 flex flex-wrap items-center justify-between gap-3">
+                    <button type="button" onclick="prevCurrentPerspective()" id="prev-btn"
+                        class="inline-flex items-center space-x-1.5 text-xs sm:text-sm font-bold px-4 py-2 min-h-[40px] rounded-xl transition-all active:scale-95 cursor-pointer whitespace-nowrap">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 17l-5-5m0 0l5-5m-5 5h12"/>
+                        </svg>
+                        <span>返回上一幕</span>
+                    </button>
+                    <button type="button" onclick="nextCurrentPerspective()" id="next-btn"
+                        class="inline-flex items-center space-x-1.5 text-xs sm:text-sm font-bold px-4 py-2 min-h-[40px] rounded-xl transition-all active:scale-95 cursor-pointer whitespace-nowrap">
                         <span>推進下一個劇情片段</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
@@ -341,6 +373,122 @@
                 </div>
             </div>
 
+        </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 後續審判劇情：視覺小說模式 (VN Stage)        -->
+        <!-- ========================================== -->
+        <section id="vn-view" class="hidden w-full">
+            <div class="w-full rounded-3xl overflow-hidden bg-slate-950/85 backdrop-blur-md border border-amber-200/25 shadow-2xl">
+                
+                <!-- 視覺小說頂部場景資訊與進度條 -->
+                <div class="px-5 sm:px-7 py-4 border-b border-slate-800/90 flex flex-wrap items-center justify-between gap-3 bg-slate-900/75">
+                    <div class="flex items-center gap-2 text-xs sm:text-sm text-amber-200/90">
+                        <span id="vn-chapter-label" class="font-bold tracking-wide">終幕・序</span>
+                        <span aria-hidden="true" class="text-slate-500">·</span>
+                        <span id="vn-location-label" class="text-slate-300">歐庇克萊歌劇院</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="toggleVnLog(true)"
+                            class="px-3 py-1.5 min-h-[36px] rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition-colors cursor-pointer whitespace-nowrap">
+                            對話紀錄
+                        </button>
+                        <button type="button" onclick="restartVn()"
+                            class="px-3 py-1.5 min-h-[36px] rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition-colors cursor-pointer whitespace-nowrap">
+                            重新播放
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 細進度條 -->
+                <div class="w-full h-1 bg-slate-900">
+                    <div id="vn-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-amber-400 transition-all duration-300" style="width: 5%"></div>
+                </div>
+
+                <!-- 視覺舞台畫布區 (呈現角色紋章、情境光影與舞台畫面感) -->
+                <div id="vn-stage-visual" class="relative px-6 sm:px-10 py-8 sm:py-10 min-h-[210px] sm:min-h-[240px] flex flex-col items-center justify-center text-center overflow-hidden bg-gradient-to-b from-slate-900/70 via-slate-950/60 to-slate-950/95 transition-colors duration-500">
+                    <div id="vn-ambient-glow" class="absolute inset-0 pointer-events-none opacity-65 transition-all duration-500"></div>
+                    
+                    <div class="relative z-10 flex flex-col items-center max-w-xl mx-auto vn-scene-fade" id="vn-visual-inner">
+                        <div id="vn-crest-box" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border border-amber-300/35 bg-slate-900/70 flex items-center justify-center mb-4 shadow-lg">
+                            <!-- 動態 SVG 舞台意象圖騰 -->
+                        </div>
+                        <p id="vn-scene-title" class="font-serif text-xl sm:text-2xl font-bold text-white tracking-wide [text-wrap:balance]">
+                            裁決落音之刻
+                        </p>
+                        <p id="vn-scene-mood" class="mt-2 text-xs sm:text-sm text-sky-200/80 leading-relaxed max-w-md">
+                            諭示裁定樞機發出沉重共鳴，五百年來最漫長的一夜正準備迎來真正的謝幕。
+                        </p>
+                    </div>
+
+                    <!-- 分支選擇按鈕區 (遇到選項節點時顯示) -->
+                    <div id="vn-choices-container" class="hidden relative z-10 mt-6 w-full max-w-lg flex flex-col gap-2.5">
+                    </div>
+                </div>
+
+                <!-- 經典視覺小說對話框 -->
+                <div class="px-5 sm:px-8 pb-6 pt-4 bg-slate-950/95 border-t border-amber-200/20">
+                    <!-- 角色名牌與旁白指示 -->
+                    <div class="flex items-center justify-between gap-3 mb-3">
+                        <div class="inline-flex items-center gap-2.5">
+                            <span id="vn-speaker-badge" class="px-3.5 py-1 rounded-md text-xs sm:text-sm font-bold tracking-wider bg-amber-500/15 text-amber-200 border border-amber-300/35">
+                                旁白
+                            </span>
+                            <span id="vn-speaker-role" class="text-xs text-slate-400">
+                                審判庭紀實
+                            </span>
+                        </div>
+                        <span id="vn-counter" class="text-xs text-slate-400 tabular-nums">
+                            1 / 22
+                        </span>
+                    </div>
+
+                    <!-- 點擊對話區可加速顯示完畢或推進下一句 -->
+                    <div
+                        id="vn-dialogue-area"
+                        onclick="handleVnBoxClick()"
+                        role="button"
+                        tabindex="0"
+                        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleVnBoxClick();}"
+                        class="min-h-[7.5rem] sm:min-h-[8.5rem] p-4 sm:p-5 rounded-2xl bg-slate-900/85 border border-slate-800 hover:border-sky-500/40 transition-colors cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                    >
+                        <p id="vn-dialogue-text" class="text-base sm:text-lg text-slate-100 leading-relaxed sm:leading-loose font-normal">
+                        </p>
+                    </div>
+
+                    <!-- 對話框底部操作列 -->
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                        <button type="button" id="vn-prev-btn" onclick="prevVnLine()"
+                            class="px-3.5 py-2 min-h-[40px] rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700 text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap">
+                            上一句
+                        </button>
+
+                        <button type="button" id="vn-next-btn" onclick="handleVnNextButton()"
+                            class="inline-flex items-center gap-2 px-5 py-2 min-h-[40px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition-all active:scale-95 cursor-pointer whitespace-nowrap">
+                            <span id="vn-next-label">下一句</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 對話紀錄視窗 -->
+        <div id="vn-log-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="vn-log-title">
+            <div class="w-full max-w-2xl max-h-[80vh] rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl flex flex-col overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+                    <h2 id="vn-log-title" class="font-serif text-lg font-bold text-white">後續劇情對話紀錄</h2>
+                    <button type="button" onclick="toggleVnLog(false)"
+                        class="px-3 py-1.5 min-h-[36px] rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium cursor-pointer">
+                        關閉
+                    </button>
+                </div>
+                <div id="vn-log-list" class="p-5 overflow-y-auto space-y-4 text-sm">
+                </div>
+            </div>
         </div>
     </main>
 
@@ -354,114 +502,318 @@
 
     <script>
         // ==========================================
-        // 1. 劇情資料庫 (三大視角，依照審判進程編排)
+        // 1. 劇情資料庫 (依循《罪人舞步旋》與芙寧娜人物志編排)
         // ==========================================
         const trialData = {
             accuse: {
-                tag: "控方與旁聽席 ／ 尖銳質疑",
-                reasonLabel: "律償混能波動 ／ 輿論壓力",
+                tag: "控方與旁聽席 · 歌劇院的質疑",
+                reasonLabel: "律償混能與庭審壓力",
                 items: [
                     {
-                        title: "【第一幕・指控】來自「僕人」的致命觀察",
-                        dialogue: "「我在暗中觀察過妳。水神芙寧娜，妳身上根本沒有半點神明的氣息，也沒有任何神力的波動——妳只是一個被推上神座、受盡詛咒的普通人類！」",
-                        reason: "全場譁然，民眾的懷疑達到了頂點，諭示裁定樞機內的律償混能劇烈震盪。"
+                        title: "【第一幕・設局】以魔術箱與預言石板發起的特別審判",
+                        dialogue: "「白淞鎮已有居民在原始胎海之水中溶解，預言石板上的災厄正一步步應驗！我們聯手以魔術機關將妳送上歐庇克萊歌劇院的被告席——只為問清一個真相：芙寧娜，妳究竟是不是真正的水神？」",
+                        reason: "旅行者、娜維婭與林尼聯手設局，將萬眾矚目的水神推上審判席，旁聽席瞬間掀起軒然大波。"
                     },
                     {
-                        title: "【第二幕・質詢】五百年毫無作為的真相",
-                        dialogue: "「預言的危機已經逼近白淞鎮，災難近在眼前，妳卻依然拿不出任何拯救楓丹的對策！告訴我們，這五百年來，妳到底為這個國家做了什麼？」",
-                        reason: "旁聽席傳來陣陣失望的嘆息，昔日崇拜水神的民眾開始動搖。"
+                        title: "【第二幕・質詢】「僕人」阿蕾奇諾的暗夜試探",
+                        dialogue: "「愚人眾第四席『僕人』曾在暗中襲擊過妳。她本以為會遭到神明的雷霆反擊，卻發現妳身上沒有半點神力波動，甚至沒有詛咒與神格應有的氣息——妳當時的反應，完完全全只是一個恐懼的普通人類！」",
+                        reason: "刺殺秘聞被當庭攤開，律償混能劇烈震盪，民眾第一次開始懷疑台上那位神明是否只是凡人。"
                     },
                     {
-                        title: "【第三幕・呈證】歌劇院密室的秘密調查",
-                        dialogue: "「我們調查了妳的起居室與過往紀錄，沒有任何研究預言的痕跡，只有每天送進房間的精緻蛋糕與紅茶！妳根本從頭到尾都在欺騙我們！」",
-                        reason: "輿論壓力如海嘯般席捲全場，『水神是騙子』的耳語在劇院中迅速蔓延。"
+                        title: "【第三幕・呈證】五百年毫無老去卻也無力抗災的矛盾",
+                        dialogue: "「我們查閱了五百年來的歌劇院紀錄與石板線索：自從妳登基以來，容貌從未老去，卻也從未真正展現過拯救楓丹的神力。面對迫在眉睫的洪水危機，妳每天拿出的只有安慰與空洞的宣言！」",
+                        reason: "娜維婭與控方接連舉證，昔日對水神的崇拜動搖，『水神在欺騙所有人』的耳語迅速蔓延。"
                     },
                     {
-                        title: "【第四幕・驗證】觸碰原始胎海之水的考驗",
-                        dialogue: "「既然妳自稱是楓丹的水神，那就請當著所有子民的面，將手伸進這瓶稀釋過的『原始胎海之水』中吧！若妳真是神明，這水絕不會對妳造成任何傷害。」",
-                        reason: "審判庭陷入死一般的寂靜，數百道目光如利刃般刺向高台上的少女。"
+                        title: "【第四幕・試探】魔術箱裡的最後一次誠實機會",
+                        dialogue: "「在正式開庭前，我們曾在魔術箱裡給過妳機會——只要妳願意向我們坦白背後的秘密，大家就能一起想辦法。可為什麼，直到被推上這座審判庭的最後一刻，妳依然什麼都不肯說？」",
+                        reason: "法庭陷入短暫的沉默，所有人都看著被告席上孤立無援、卻依舊緊閉雙唇的少女。"
                     },
                     {
-                        title: "【終幕・宣判】最高審判官的無奈裁決",
-                        dialogue: "「依據目前呈現的所有證據與律償混能的反應……芙寧娜女士，妳已無法證明自己『水神』的身分。這場審判，將由諭示裁定樞機給出最終裁決。」",
-                        reason: "審判天平徹底傾斜，高台上的王座在這一刻顯得無比冰冷與孤立。"
+                        title: "【第五幕・驗證與終判】觸碰原始胎海之水與諭示裁定樞機的裁決",
+                        dialogue: "「為了自證並非凡人，妳將手伸進了稀釋的『原始胎海之水』——結果卻與普通楓丹人一樣陷入劇痛！最高審判官那維萊特宣判『欺瞞民眾、冒充神明』成立，而諭示裁定樞機隨即給出了震驚全場的終極裁決：『水神，死刑』！」",
+                        reason: "審判在最高潮處戛然而止，整個歌劇院鴉雀無聲——沒人料到樞機審判的竟不只是『芙寧娜』。"
                     }
                 ]
             },
             disguise: {
-                tag: "水神芙寧娜 ／ 華麗的演技",
-                reasonLabel: "面具維持狀態 ／ 演技評估",
+                tag: "水神芙寧娜 · 華麗與孤注一擲的演技",
+                reasonLabel: "面具維持與舞台姿態",
                 items: [
                     {
-                        title: "【第一幕・傲慢】高高在上的神明威嚴",
-                        dialogue: "「哈哈哈！真是荒謬至極的指控！本神可是統治楓丹五百年的水神芙寧娜！你們這些凡人竟然憑藉區區猜測，就敢質疑神明的權威？簡直是本世紀最可笑的喜劇！」",
-                        reason: "她仰起頭大笑，試圖用華麗的辭藻掩蓋顫抖的指尖。"
+                        title: "【第一幕・傲慢】初登被告席的神明架勢",
+                        dialogue: "「哈哈哈！真是好大的膽子，竟然聯合外鄉人與魔術師把戲，將本神請上自己歌劇院的被告席？凡人啊，你們若想看一場好戲，本神倒也不介意陪你們演完這場鬧劇！」",
+                        reason: "她依舊揚起下巴、揮舞著禮帽，用慣有的戲劇腔調試圖奪回全場的主導權。"
                     },
                     {
-                        title: "【第二幕・轉移】用戲劇化宣言掩飾慌亂",
-                        dialogue: "「哼，我早就料到會有這一天了！這不過是我為你們準備的一場『驚喜演出』罷了！若是一開始就把底牌亮出來，那這場歌劇豈不是太無趣了嗎？」",
-                        reason: "面具出現細微裂痕，她的額角滲出一絲冷汗，卻依然維持著無懈可擊的自信微笑。"
+                        title: "【第二幕・強辯】迴避『僕人』襲擊的戲劇化轉移",
+                        dialogue: "「哼，區區一場夜晚的小打小鬧也值得拿出來炫耀？本神當時只是不屑在暗巷裡動用權能罷了！真正的神明從不把底牌輕易攤在凡人眼前，否則這場歌劇豈不是太無趣了？」",
+                        reason: "嘴角依然掛著自信微笑，指尖卻緊緊攥住衣袖，竭力不讓聲音洩露一絲顫抖。"
                     },
                     {
-                        title: "【第三幕・強撐】拒絕退讓的最後防線",
-                        dialogue: "「不、不可能！我怎麼可能不是水神！我就是楓丹的水神，從五百年前直到現在，從未改變！你們沒有資格審判我！」",
-                        reason: "聲音比平時高了八度，那不是神明的怒火，而是一個溺水者在沉沒前死死抓住浮木的嘶喊。"
+                        title: "【第三幕・頑抗】拒絕向任何人交出秘密",
+                        dialogue: "「說什麼我只是人類……荒謬！我就是楓丹的水神芙寧娜！五百年來一直站在這座歌劇院最高處的人是我！只要預言還沒落下帷幕，你們就無權否定我這五百年的身分！」",
+                        reason: "聲線比平時更高、更急促，那不是高高在上的斥責，而是守住最後防線的嘶喊。"
                     },
                     {
-                        title: "【第四幕・孤注】伸向胎海之水的手",
-                        dialogue: "「好啊，既然你們如此執著於這場無聊的驗證……那我就如你們所願！看清楚了，這就是身為水神的證明！」",
-                        reason: "即使明知會帶來劇痛與暴露的風險，『水神』的劇本也不允許她在眾人面前退縮半步。"
+                        title: "【第四幕・孤注】明知會溶解也要伸進胎海之水",
+                        dialogue: "「好啊，既然非要做到這一步你們才肯罷休……那就看清楚了！只要能證明我還是水神，只要這場戲還能繼續演下去——！」",
+                        reason: "明知自己沒有神力、明知胎海之水可能帶來劇痛與死亡，『水神』的劇本仍不允許她後退半步。"
                     },
                     {
-                        title: "【終幕・強顏】面對質疑的優雅謝幕",
-                        dialogue: "「真是的，一個個都這麼嚴肅做什麼？放心吧，一切都在本神的掌握之中！等這場鬧劇結束，我還要回去享用今天的限定版馬卡龍呢！」",
-                        reason: "面具緊緊貼合著臉龐，沒有人能從她那雙異色瞳孔中，看出一絲一毫的軟弱。"
+                        title: "【第五幕・謝幕】在『死刑』裁決下無聲跌坐",
+                        dialogue: "「……」\n（當驗證徹底失敗、那維萊特與諭示裁定樞機的判決同時落下，她張了張嘴，卻再也擠不出半句浮誇的台詞，只是默默跌坐在被告席的高背椅上，把臉埋進掌心。）",
+                        reason: "戴了整整五百年的水神面具終於碎裂，聚光燈第一次照出了她作為普通人類的脆弱。"
                     }
                 ]
             },
             inner: {
-                tag: "水鏡深處 ／ 五百年的真實獨白",
-                reasonLabel: "五百年倒數 ／ 內心真實溫度",
+                tag: "水鏡舞台深處 · 芙寧娜的真實記憶",
+                reasonLabel: "演出天數與內心獨白",
                 items: [
                     {
-                        title: "【第一幕・誓約】第 1 天與第 182,375 天",
-                        dialogue: "『只要扮演好神明，就能拯救所有人……』鏡子裡的另一個我這樣說。可是一百年、兩百年過去了，我連一個可以傾訴秘密的人都沒有。好累……真的好累啊……",
-                        reason: "第 182,375 天——只要能騙過所有人，再痛苦也無所謂。"
+                        title: "【第一幕・誓約】鏡中神明芙卡洛斯的託付（第 1 天）",
+                        dialogue: "「『從今天起，妳就去扮演神明吧，芙寧娜。』鏡子裡的另一個我這樣告訴我——只要在眾人面前完美扮演水神，直到最終審判來臨，就能拯救楓丹所有人。唯一的條件，是『絕不能向任何人吐露真相』。」",
+                        reason: "第 1 天——懷著拯救眾人的勇氣，她接過了這場無人知曉終點的獨角戲劇本。"
                     },
                     {
-                        title: "【第二幕・鋼絲】以凡人之軀承受神明之重",
-                        dialogue: "我沒有神力，也沒有預知未來的能力。每一天對我來說，都像是走在萬丈深淵的鋼絲上，只要說錯一句話、露出一個破綻，一切就全完了。",
-                        reason: "內心溫度驟降，這座華麗的歐庇克萊歌劇院，其實是關押了她五百年的囚籠。"
+                        title: "【第二幕・初演】面對質疑與掌聲的起點（第 1 年）",
+                        dialogue: "「『凡人總是渴望戲劇性！』第一次走上高台時，我的雙腿都在發抖；可當大家為我的演技歡呼時，我天真地以為，只要再撐一會兒、只要預言快點過去，一切就會結束的。」",
+                        reason: "第 1 年——掌聲掩蓋了不安，她還不知道這場戲要唱整整五百年。"
                     },
                     {
-                        title: "【第三幕・祈求】面對旅行者的溫柔試探",
-                        dialogue: "（拜託了，不要再問下去了……求求你們，不要拆穿我……如果連我也放棄這場戲，楓丹的所有人就真的會溶解在海水裡了……）",
-                        reason: "她在意識的孤島上蜷縮著雙膝，死死咬住嘴唇不讓眼淚落下。"
+                        title: "【第三幕・孤寂】受長生詛咒折磨的無數晝夜（第 100,000 天）",
+                        dialogue: "「一百年、兩百年……身邊認識的臉孔一個個老去離開，只有我被神明的長生詛咒困在原地。沒有神力、沒有預言對策，每天都要在鏡子前練習微笑，深夜裡卻只能一個人抱著膝蓋哭到天亮。」",
+                        reason: "第 100,000 天——華麗的沫芒宮與歌劇院，成了世上最冷清的孤島。"
                     },
                     {
-                        title: "【第四幕・崩潰】審判席上的無聲絕望",
-                        dialogue: "（結束了嗎……我還是沒能撐到最後嗎？對不起，芙卡洛斯……對不起，楓丹的大家……我已經努力了五百年，真的已經到極限了……）",
-                        reason: "五百年的漫長演出在這一刻落幕，那顆一直緊繃著的脆弱心臟終於停止了偽裝。"
+                        title: "【第四幕・煎熬】白淞鎮災難與魔術箱裡的強忍（第 182,375 天）",
+                        dialogue: "「（白淞鎮有人死去了……旅行者也在魔術箱裡溫柔地問我是不是有苦衷……好想說出來啊，真的好想找個人分擔……可是，只要我承認自己不是神，芙卡洛斯說過的一切努力都會白費，楓丹就會毀滅……）」",
+                        reason: "第 182,375 天——距離終幕僅一步之遙，她用盡最後一絲力氣咬牙守住秘密。"
                     },
                     {
-                        title: "【終幕・黎明】雨過天晴後的楓丹",
-                        dialogue: "等預言過去之後，等大家都平安無事之後……我終於可以不用再扮演任何人，終於可以作為一個普通的『芙寧娜』，好好地睡一覺了吧？",
-                        reason: "深海之中透進一縷微光，這場孤獨了五百年的守護，終於迎來了黎明。"
+                        title: "【第五幕・崩潰】帷幕落下的無聲絕望",
+                        dialogue: "「（對不起……芙卡洛斯……我沒能守住這個角色直到最後……楓丹的大家……對不起，我已經努力了五百年……真的，一丁點力氣都沒剩下了……）」",
+                        reason: "五百年的獨舞在淚水中停下——她不知道，這場看似失敗的審判，正是拯救一切的最後鑰匙。"
                     }
                 ]
             }
         };
 
         // ==========================================
-        // 2. 狀態管理 (雙頁導覽 + 視角進度索引)
+        // 2. 後續審判劇情：視覺小說資料庫
+        // ==========================================
+        const vnStory = [
+            {
+                id: "vn-01",
+                chapter: "終幕・序",
+                location: "歐庇克萊歌劇院・審判席",
+                sceneTitle: "裁決落音與吞星之鯨",
+                sceneMood: "「水神，死刑」的裁決令全場陷入死寂，然而異變卻在這一刻同時降臨。",
+                crest: "scales",
+                glow: "radial-gradient(circle at 50% 35%, rgba(245, 158, 11, 0.25), transparent 70%)",
+                speaker: "旁白",
+                role: "歌劇院實況",
+                text: "當「水神，死刑」的判定從諭示裁定樞機中傳出時，原本沸騰的歌劇院反倒陷入了一片錯愕的靜默。沒人想過，對芙寧娜的審判竟會導向這樣的結果。"
+            },
+            {
+                id: "vn-02",
+                chapter: "終幕・序",
+                location: "歐庇克萊歌劇院・中央舞台",
+                sceneTitle: "海嘯般的異空間震動",
+                sceneMood: "舞台地板驟然碎裂，來自原始胎海深處的巨獸破水而出。",
+                crest: "wave",
+                glow: "radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.28), transparent 70%)",
+                speaker: "那維萊特",
+                role: "楓丹最高審判官",
+                text: "「所有人退後——！那是……吞星之鯨！……怎麼回事？諭示裁定樞機積蓄了五百年的律償混能，正在將我拉入核心深處……」"
+            },
+            {
+                id: "vn-03",
+                chapter: "終幕・一",
+                location: "諭示裁定樞機・意識空間",
+                sceneTitle: "與真正的水神重逢",
+                sceneMood: "聚光燈亮起，被隱藏了五百年的神格「芙卡洛斯」靜靜佇立在無盡水鏡之上。",
+                crest: "mirror",
+                glow: "radial-gradient(circle at 50% 30%, rgba(14, 165, 233, 0.32), transparent 72%)",
+                speaker: "芙卡洛斯",
+                role: "水神神格",
+                text: "「你好呀，最高審判官那維萊特。經過這五百年來的日常共處，我想，你應該已經對人類、也對這座楓丹產生不少感情了吧？」"
+            },
+            {
+                id: "vn-04",
+                chapter: "終幕・一",
+                location: "諭示裁定樞機・意識空間",
+                sceneTitle: "瞞天過海的五百年計畫",
+                sceneMood: "為了欺騙「天理」並挽救楓丹的命運，她走上了一條最漫長也最殘酷的道路。",
+                crest: "mirror",
+                glow: "radial-gradient(circle at 50% 30%, rgba(14, 165, 233, 0.32), transparent 72%)",
+                speaker: "芙卡洛斯",
+                role: "水神神格",
+                text: "「前代水神厄歌莉婭將純水精靈化作人類，觸犯了天理的法則。為了躲過必至的預言災厄，我把神格藏進樞機裡積蓄律償混能，並讓人類那一半的自己——芙寧娜，去演一場長達五百年的戲。」"
+            },
+            {
+                id: "vn-05",
+                chapter: "終幕・一",
+                location: "諭示裁定樞機・意識空間",
+                sceneTitle: "審判席上的真正對象",
+                sceneMood: "「水神，死刑」——原來這把懸在頭頂五百年的劍，自始至終都是為她自己準備的。",
+                crest: "sword",
+                glow: "radial-gradient(circle at 50% 30%, rgba(251, 191, 36, 0.3), transparent 70%)",
+                speaker: "芙卡洛斯",
+                role: "水神神格",
+                text: "「她並不知道計畫的結局，只靠著對楓丹的愛與意志獨自撐過了每一天。而現在，律償混能已經足夠強大——足以摧毀連神明本身都不該輕易觸碰的『水神神座』。」"
+            },
+            {
+                id: "vn-06",
+                chapter: "終幕・二",
+                location: "諭示裁定樞機・高懸之刃下",
+                sceneTitle: "罪人的最後獨舞",
+                sceneMood: "巨大的水元素處刑之劍在頭頂緩緩凝聚，芙卡洛斯踏出了屬於自己的最後舞步。",
+                crest: "sword",
+                glow: "radial-gradient(circle at 50% 30%, rgba(251, 191, 36, 0.36), transparent 72%)",
+                speaker: "芙卡洛斯",
+                role: "水神神格",
+                text: "「死刑的對象並不是芙寧娜，而是身為『水之神』的我。只要摧毀神座，本屬於你的水之古龍完整大權就能物歸原主……再見了，那維萊特，希望你喜歡這五百年的戲份。」",
+                choices: [
+                    {
+                        label: "「這一切對妳和芙寧娜來說，都太過殘酷了……」",
+                        replySpeaker: "那維萊特",
+                        replyRole: "楓丹最高審判官",
+                        replyText: "「以五百年的孤獨與自我毀滅作為代價……即便如此，妳仍然認為這場騙過天理的戲是值得的。芙卡洛斯，妳確實是一位令人敬佩的神明。」"
+                    },
+                    {
+                        label: "「我會見證這一切，也會替妳守護接下來的楓丹。」",
+                        replySpeaker: "那維萊特",
+                        replyRole: "楓丹最高審判官",
+                        replyText: "「我明白了。既然妳將古龍的大權交還於我，那這場審判真正的終結與楓丹的未來，便由我親自來裁決。」"
+                    }
+                ]
+            },
+            {
+                id: "vn-07",
+                chapter: "終幕・二",
+                location: "諭示裁定樞機・破碎的神座",
+                sceneTitle: "水神神座的徹底消散",
+                sceneMood: "藍色巨劍轟然落下，化作漫天純淨的水光湧入那維萊特體內。",
+                crest: "crown",
+                glow: "radial-gradient(circle at 50% 30%, rgba(56, 189, 248, 0.4), transparent 72%)",
+                speaker: "旁白",
+                role: "終幕見證",
+                text: "水花四濺之中，神座隨着芙卡洛斯的微笑一同化為微光消散。失落千百年的水元素古龍完全權柄，在這一刻正式回歸水龍王那維萊特之手。"
+            },
+            {
+                id: "vn-08",
+                chapter: "終幕・三",
+                location: "楓丹廷上空・滂沱大雨",
+                sceneTitle: "水龍王的最終宣判",
+                sceneMood: "獲得完整大權的那維萊特升上暴雨籠罩的天空，向整個國度降下真正的判決。",
+                crest: "rain",
+                glow: "radial-gradient(circle at 50% 35%, rgba(125, 211, 252, 0.35), transparent 75%)",
+                speaker: "那維萊特",
+                role: "完全之水龍王",
+                text: "「楓丹的子民們啊——你們的『原罪』，已經得到寬恕！從今往後，你們體內流淌的將是真正的血肉，再也無須畏懼原始胎海之水的溶解！」"
+            },
+            {
+                id: "vn-09",
+                chapter: "終幕・三",
+                location: "原始胎海深處",
+                sceneTitle: "吞星之鯨的平息與退潮",
+                sceneMood: "預言的表面應驗了：海水漲起淹沒楓丹，只剩芙寧娜獨自坐在神座前流淚——但沒有任何一個人溶解。",
+                crest: "wave",
+                glow: "radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.28), transparent 70%)",
+                speaker: "旁白",
+                role: "楓丹紀事",
+                text: "在旅行者與那維萊特聯手擊敗吞星之鯨後，暴漲的海水緩緩退去。預言的字句在表象上如期發生，卻在芙卡洛斯與芙寧娜五百年的謀劃與堅守下，保住了每一個楓丹人的性命。"
+            },
+            {
+                id: "vn-10",
+                chapter: "尾聲・一",
+                location: "沫芒宮外・晴朗午後",
+                sceneTitle: "卸下王冠的普通人",
+                sceneMood: "雨過天晴，楓丹迎來了全新的時代，而神座上的那位少女也終於走下了舞台。",
+                crest: "sun",
+                glow: "radial-gradient(circle at 50% 35%, rgba(251, 191, 36, 0.25), transparent 72%)",
+                speaker: "旁白",
+                role: "戰後餘韻",
+                text: "大洪水退去後，芙寧娜安靜地收拾好簡單的行囊，搬離了居住五百年的沫芒宮。沒有盛大的歡送儀式，她只想作為一個普通的「芙寧娜」，好好過完接下來的日子。"
+            },
+            {
+                id: "vn-11",
+                chapter: "尾聲・一",
+                location: "楓丹廷・寧靜的小公寓",
+                sceneTitle: "安靜的門扉與通心粉",
+                sceneMood: "告別華麗的舞台與無盡的注視，屋子裡只剩午後柔和的日光。",
+                crest: "teacup",
+                glow: "radial-gradient(circle at 50% 35%, rgba(251, 191, 36, 0.22), transparent 72%)",
+                speaker: "芙寧娜",
+                role: "曾經的水神",
+                text: "「唔……你們怎麼找來這裡了？現在的我既不是什麼水神，家裡也沒有什麼限定版馬卡龍招待你們，只剩自己煮的通心粉和一點點醬汁喔。」"
+            },
+            {
+                id: "vn-12",
+                chapter: "尾聲・二",
+                location: "歐庇克萊歌劇院・排練後台",
+                sceneTitle: "《水的女兒》與再次亮起的聚光燈",
+                sceneMood: "一段時日後，一齣與她自身命運極為相似的音樂劇陷入困境，眾人再次想起了她。",
+                crest: "vision",
+                glow: "radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.34), transparent 70%)",
+                speaker: "芙寧娜",
+                role: "司頌之章「水的女兒」",
+                text: "「我早就說過，我不會再站上舞台了！扮演神明的五百年已經演夠了，難道你們還要我看著別人在台上唱出和她一模一樣的孤獨嗎……」",
+                choices: [
+                    {
+                        label: "「這次沒有劇本要妳去欺騙誰，妳只是替劇團圓一個夢。」",
+                        replySpeaker: "芙寧娜",
+                        replyRole: "人類・芙寧娜",
+                        replyText: "「……哼，真拿你們沒辦法。好吧，既然連台詞都寫得這麼動人，那這一次，我就單純以『演員芙寧娜』的身分，再替那位純水精靈唱完最後一幕吧。」"
+                    },
+                    {
+                        label: "「台下不再是審判妳的觀眾，而是願意理解妳的朋友。」",
+                        replySpeaker: "芙寧娜",
+                        replyRole: "人類・芙寧娜",
+                        replyText: "「……謝謝你們。以前總覺得歌劇院是囚禁我的籠子，現在聽你這麼說，好像終於能用自己的雙腳重新走上去看一看呢。」"
+                    }
+                ]
+            },
+            {
+                id: "vn-13",
+                chapter: "尾聲・終章",
+                location: "歐庇克萊歌劇院・華麗謝幕",
+                sceneTitle: "水元素神之眼的降臨",
+                sceneMood: "曲終人散之際，一顆閃耀著清澈水光的神之眼靜靜落入她的掌心。",
+                crest: "vision",
+                glow: "radial-gradient(circle at 50% 30%, rgba(56, 189, 248, 0.42), transparent 72%)",
+                speaker: "旁白",
+                role: "全劇終",
+                text: "當最後一個音符在歐庇克萊歌劇院迴盪，全場響起了毫無負擔的掌聲。曾經背負五百年偽裝的少女終於與自己和解——而那枚屬於「人類芙寧娜」的水元素神之眼，正是她全新人生最溫柔的加冕。"
+            }
+        ];
+
+        // ==========================================
+        // 3. 狀態管理 (雙頁導覽 + 三重視角 + 視覺小說引擎)
         // ==========================================
         let currentPage = 'cover';
+        let currentTrialMode = 'perspectives'; // 'perspectives' | 'vn'
         let currentCategory = null;
         let currentIndices = {
             accuse: -1,
             disguise: -1,
             inner: -1
         };
+
+        // 視覺小說狀態
+        let vnStepIndex = 0;
+        let vnHistory = []; // 儲存對話紀錄與動態產生的選項回覆
+        let vnQueue = [];   // 目前等待播放的台詞序列（包含選項插入的回覆）
+        let vnIsTyping = false;
+        let vnTypingTimer = null;
+        let vnFullText = '';
+        let vnWaitingChoice = false;
+
+        function buildBaseVnQueue() {
+            return vnStory.map((node, idx) => ({ ...node, stepNum: idx + 1 }));
+        }
 
         function goToPage(page, updateHash = true) {
             const coverPage = document.getElementById('cover-page');
@@ -491,6 +843,51 @@
             window.scrollTo({ top: 0, behavior: 'instant' });
         }
 
+        function switchTrialMode(mode) {
+            currentTrialMode = mode === 'vn' ? 'vn' : 'perspectives';
+            const perspectivesView = document.getElementById('perspectives-view');
+            const vnView = document.getElementById('vn-view');
+            const tabPerspectives = document.getElementById('tab-perspectives');
+            const tabVn = document.getElementById('tab-vn');
+            const headerBadge = document.getElementById('header-badge');
+            const mainTitle = document.getElementById('main-title');
+            const subTitle = document.getElementById('sub-title');
+            const trialScrim = document.getElementById('trial-scrim');
+
+            if (currentTrialMode === 'vn') {
+                perspectivesView.classList.add('hidden');
+                vnView.classList.remove('hidden');
+                tabPerspectives.className = "px-5 sm:px-6 py-2.5 min-h-[54px] rounded-xl text-base sm:text-lg font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer text-amber-100/85 hover:text-white";
+                tabVn.className = "px-5 sm:px-6 py-2.5 min-h-[54px] rounded-xl text-base sm:text-lg font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer bg-amber-500 text-slate-950";
+
+                headerBadge.textContent = "後續審判劇情 · 視覺小說章節";
+                mainTitle.textContent = "罪人的終幕與新的清晨";
+                subTitle.textContent = "從「水神，死刑」宣判的那一刻起，見證芙卡洛斯的告解、神座毀滅與芙寧娜的新生。";
+
+                if (vnQueue.length === 0) {
+                    vnQueue = buildBaseVnQueue();
+                    vnStepIndex = 0;
+                    vnHistory = [];
+                }
+                renderVnNode();
+            } else {
+                vnView.classList.add('hidden');
+                perspectivesView.classList.remove('hidden');
+                tabPerspectives.className = "px-5 sm:px-6 py-2.5 min-h-[54px] rounded-xl text-base sm:text-lg font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer bg-amber-500 text-slate-950";
+                tabVn.className = "px-5 sm:px-6 py-2.5 min-h-[54px] rounded-xl text-base sm:text-lg font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer text-amber-100/85 hover:text-white";
+
+                headerBadge.textContent = "歐庇克萊歌劇院 · 特別審判庭";
+                mainTitle.textContent = "水神芙寧娜的審判";
+                subTitle.textContent = "依循《罪人舞步旋》的法庭脈絡切換三重視角，並在宣判後進入視覺小說延續神座與她的後續命運。";
+
+                if (currentCategory) {
+                    applyTheme(currentCategory);
+                } else {
+                    trialScrim.className = "absolute inset-0 bg-gradient-to-b from-slate-950/60 via-slate-950/40 to-slate-950/70 transition-colors duration-500";
+                }
+            }
+        }
+
         window.addEventListener('hashchange', () => {
             const target = window.location.hash === '#trial' ? 'trial' : 'cover';
             if (target !== currentPage) {
@@ -504,28 +901,23 @@
         });
 
         // ==========================================
-        // 3. 互動邏輯與主題切換
+        // 4. 三重視角互動邏輯與主題切換
         // ==========================================
-        function selectPerspective(category) {
-            currentCategory = category;
+        function renderPerspective(category) {
             const categoryData = trialData[category];
             const totalItems = categoryData.items.length;
-
-            // 每次點擊依序推進到下一個劇情片段
-            currentIndices[category] = (currentIndices[category] + 1) % totalItems;
             const itemIndex = currentIndices[category];
             const item = categoryData.items[itemIndex];
 
-            // 隱藏歡迎畫面，顯示內容區塊並觸發淡入動畫
             document.getElementById('welcome-state').classList.add('hidden');
+
             const contentState = document.getElementById('content-state');
             contentState.classList.remove('hidden');
-            
+
             contentState.classList.remove('animate-fade-in');
-            void contentState.offsetWidth; // 強制重繪以重啟動畫
+            void contentState.offsetWidth;
             contentState.classList.add('animate-fade-in');
 
-            // 更新文字內容
             document.getElementById('role-tag').textContent = categoryData.tag;
             document.getElementById('progress-indicator').textContent = `劇情進度 ${itemIndex + 1} / ${totalItems}`;
             document.getElementById('event-title').textContent = item.title;
@@ -533,8 +925,21 @@
             document.getElementById('reason-label').textContent = categoryData.reasonLabel;
             document.getElementById('reason-text').textContent = item.reason;
 
-            // 套用對應的視覺氛圍與色彩主題
             applyTheme(category);
+
+            const prevBtn = document.getElementById('prev-btn');
+            const perspectiveActions = document.getElementById('perspective-actions');
+            const isFirstAct = itemIndex <= 0;
+            prevBtn.classList.toggle('hidden', isFirstAct);
+            perspectiveActions.classList.toggle('justify-end', isFirstAct);
+            perspectiveActions.classList.toggle('justify-between', !isFirstAct);
+        }
+
+        function selectPerspective(category) {
+            currentCategory = category;
+            const totalItems = trialData[category].items.length;
+            currentIndices[category] = (currentIndices[category] + 1) % totalItems;
+            renderPerspective(category);
         }
 
         function nextCurrentPerspective() {
@@ -543,7 +948,13 @@
             }
         }
 
-        // 根據不同視角動態調整畫面風格 (明亮歌劇院 vs 水鏡意識空間)
+        function prevCurrentPerspective() {
+            if (currentCategory && currentIndices[currentCategory] > 0) {
+                currentIndices[currentCategory] -= 1;
+                renderPerspective(currentCategory);
+            }
+        }
+
         function applyTheme(category) {
             const body = document.body;
             const mainTitle = document.getElementById('main-title');
@@ -557,6 +968,7 @@
             const reasonIcon = document.getElementById('reason-icon');
             const reasonLabel = document.getElementById('reason-label');
             const reasonText = document.getElementById('reason-text');
+            const prevBtn = document.getElementById('prev-btn');
             const nextBtn = document.getElementById('next-btn');
             const footerText = document.getElementById('footer-text');
 
@@ -564,81 +976,336 @@
             const trialPageIndicator = document.getElementById('trial-page-indicator');
             const trialScrim = document.getElementById('trial-scrim');
 
-            // 重置三個按鈕的選中邊框狀態
             ['accuse', 'disguise', 'inner'].forEach(key => {
                 const btn = document.getElementById(`btn-${key}`);
                 btn.classList.remove('ring-4', 'ring-rose-200', 'ring-sky-200', 'ring-indigo-300', 'border-rose-500', 'border-sky-500', 'border-indigo-500');
             });
 
-            // 三個視角一律保留上傳的歌劇院照片為背景，僅透過半透明遮罩調整氛圍
             body.classList.remove('inner-space-theme');
 
             if (category === 'inner') {
-                // 【窺探內心】：深海藍微光半透明遮罩，仍清楚保留歌劇院背景照片
                 trialScrim.className = "absolute inset-0 bg-gradient-to-b from-slate-950/75 via-sky-950/55 to-slate-950/80 transition-colors duration-500";
                 backCoverBtn.className = "inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl bg-slate-900/75 hover:bg-slate-800 text-sky-200 border border-sky-400/35 shadow-sm text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400";
-                trialPageIndicator.className = "text-xs font-medium tracking-wider text-sky-200/85 whitespace-nowrap";
-                mainTitle.className = "font-serif text-2xl sm:text-4xl font-bold text-sky-100 tracking-wide transition-colors duration-500 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]";
+                trialPageIndicator.className = "hidden sm:inline text-xs font-medium tracking-wider text-sky-200/85 whitespace-nowrap";
+                mainTitle.className = "font-serif text-2xl sm:text-4xl font-bold text-sky-100 tracking-wide transition-colors duration-500 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)] [text-wrap:balance]";
                 subTitle.className = "mt-2 text-sm sm:text-base text-sky-200/90 max-w-xl mx-auto transition-colors duration-500 drop-shadow-[0_1px_8px_rgba(0,0,0,0.75)]";
-                
+
                 stageCard.className = "ornate-border w-full bg-slate-900/90 backdrop-blur-md rounded-3xl p-6 sm:p-9 shadow-2xl border border-sky-500/30 transition-all duration-500";
                 cardHeaderBar.className = "flex flex-wrap items-center justify-between gap-2 mb-5 pb-3 border-b border-sky-800/60";
-                
-                roleTag.className = "px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wide bg-indigo-950 text-sky-300 border border-sky-500/40";
+
+                roleTag.className = "text-xs sm:text-sm font-bold tracking-wide text-sky-300";
                 eventTitle.className = "font-serif text-lg sm:text-xl font-bold mb-3 text-sky-200";
-                eventDialogue.className = "text-base sm:text-lg leading-relaxed sm:leading-loose font-medium p-4 sm:p-5 rounded-2xl border-l-4 bg-slate-800/80 border-sky-400 text-slate-100";
-                
+                eventDialogue.className = "text-base sm:text-lg leading-relaxed sm:leading-loose font-medium p-4 sm:p-5 rounded-2xl border bg-slate-800/80 border-sky-500/35 text-slate-100 whitespace-pre-line";
+
                 reasonBox.className = "mt-6 pt-4 px-4 py-3.5 rounded-2xl flex items-start space-x-3 bg-sky-950/70 border border-sky-500/30";
                 reasonIcon.innerHTML = `<svg class="w-5 h-5 text-sky-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`;
-                reasonLabel.className = "text-xs font-bold uppercase tracking-wider mb-0.5 text-sky-400";
+                reasonLabel.className = "text-xs font-bold tracking-wider mb-0.5 text-sky-400";
                 reasonText.className = "text-sm sm:text-base font-medium text-sky-100";
-                
-                nextBtn.className = "inline-flex items-center space-x-1.5 text-xs sm:text-sm font-bold px-4 py-2 rounded-xl bg-sky-900/70 hover:bg-sky-800 text-sky-200 border border-sky-500/30 transition-all active:scale-95 cursor-pointer";
+
+                prevBtn.className = "inline-flex items-center space-x-1.5 text-xs sm:text-sm font-bold px-4 py-2 min-h-[40px] rounded-xl bg-slate-800/80 hover:bg-slate-700 text-sky-200 border border-sky-500/25 transition-all active:scale-95 cursor-pointer whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100";
+                nextBtn.className = "inline-flex items-center space-x-1.5 text-xs sm:text-sm font-bold px-4 py-2 min-h-[40px] rounded-xl bg-sky-900/70 hover:bg-sky-800 text-sky-200 border border-sky-500/30 transition-all active:scale-95 cursor-pointer whitespace-nowrap";
                 footerText.className = "text-sky-200/70";
 
                 document.getElementById('btn-inner').classList.add('ring-4', 'ring-indigo-300', 'border-indigo-500');
-
             } else {
-                // 【指控與質疑】或【偽裝與辯解】：以歌劇院全景照片為背景搭配溫潤微暗遮罩
                 trialScrim.className = category === 'accuse'
                     ? "absolute inset-0 bg-gradient-to-b from-slate-950/60 via-rose-950/30 to-slate-950/70 transition-colors duration-500"
                     : "absolute inset-0 bg-gradient-to-b from-slate-950/55 via-sky-950/25 to-slate-950/65 transition-colors duration-500";
                 backCoverBtn.className = "inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl bg-slate-950/60 hover:bg-slate-900/85 text-amber-100 border border-amber-200/30 shadow-sm text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300";
-                trialPageIndicator.className = "text-xs font-medium tracking-wider text-amber-100/85 whitespace-nowrap";
-                mainTitle.className = "font-serif text-2xl sm:text-4xl font-bold text-white tracking-wide transition-colors duration-500 drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]";
+                trialPageIndicator.className = "hidden sm:inline text-xs font-medium tracking-wider text-amber-100/85 whitespace-nowrap";
+                mainTitle.className = "font-serif text-2xl sm:text-4xl font-bold text-white tracking-wide transition-colors duration-500 drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)] [text-wrap:balance]";
                 subTitle.className = "mt-2 text-sm sm:text-base text-slate-200 max-w-xl mx-auto transition-colors duration-500 drop-shadow-[0_1px_8px_rgba(0,0,0,0.75)]";
-                
+
                 stageCard.className = "ornate-border w-full bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-9 shadow-xl border border-slate-200/80 transition-all duration-500";
                 cardHeaderBar.className = "flex flex-wrap items-center justify-between gap-2 mb-5 pb-3 border-b border-slate-200/70";
                 footerText.className = "text-slate-300/80";
 
                 if (category === 'accuse') {
-                    // 控方視角：緋紅與琥珀金警示色調
-                    roleTag.className = "px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wide bg-rose-100 text-rose-800";
+                    roleTag.className = "text-xs sm:text-sm font-bold tracking-wide text-rose-700";
                     eventTitle.className = "font-serif text-lg sm:text-xl font-bold mb-3 text-rose-950";
-                    eventDialogue.className = "text-base sm:text-lg leading-relaxed sm:leading-loose font-medium p-4 sm:p-5 rounded-2xl border-l-4 bg-rose-50/70 border-rose-500 text-slate-800";
-                    
+                    eventDialogue.className = "text-base sm:text-lg leading-relaxed sm:leading-loose font-medium p-4 sm:p-5 rounded-2xl border bg-rose-50/75 border-rose-200 text-slate-800 whitespace-pre-line";
+
                     reasonBox.className = "mt-6 pt-4 px-4 py-3.5 rounded-2xl flex items-start space-x-3 bg-amber-50 border border-amber-200/80";
                     reasonIcon.innerHTML = `<svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`;
-                    reasonLabel.className = "text-xs font-bold uppercase tracking-wider mb-0.5 text-amber-700";
+                    reasonLabel.className = "text-xs font-bold tracking-wider mb-0.5 text-amber-700";
                     reasonText.className = "text-sm sm:text-base font-medium text-amber-950";
-                    
-                    nextBtn.className = "inline-flex items-center space-x-1.5 text-xs sm:text-sm font-bold px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 transition-all active:scale-95 cursor-pointer";
+
+                    prevBtn.className = "inline-flex items-center space-x-1.5 text-xs sm:text-sm font-bold px-4 py-2 min-h-[40px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all active:scale-95 cursor-pointer whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100";
+                    nextBtn.className = "inline-flex items-center space-x-1.5 text-xs sm:text-sm font-bold px-4 py-2 min-h-[40px] rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 transition-all active:scale-95 cursor-pointer whitespace-nowrap";
                     document.getElementById('btn-accuse').classList.add('ring-4', 'ring-rose-200', 'border-rose-500');
                 } else {
-                    // 偽裝與辯解：水神亮藍與華麗金邊色調
-                    roleTag.className = "px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wide bg-sky-100 text-sky-800";
+                    roleTag.className = "text-xs sm:text-sm font-bold tracking-wide text-sky-700";
                     eventTitle.className = "font-serif text-lg sm:text-xl font-bold mb-3 text-sky-950";
-                    eventDialogue.className = "text-base sm:text-lg leading-relaxed sm:leading-loose font-medium p-4 sm:p-5 rounded-2xl border-l-4 bg-sky-50/80 border-sky-500 text-slate-800";
-                    
+                    eventDialogue.className = "text-base sm:text-lg leading-relaxed sm:leading-loose font-medium p-4 sm:p-5 rounded-2xl border bg-sky-50/80 border-sky-200 text-slate-800 whitespace-pre-line";
+
                     reasonBox.className = "mt-6 pt-4 px-4 py-3.5 rounded-2xl flex items-start space-x-3 bg-slate-100/90 border border-slate-200";
                     reasonIcon.innerHTML = `<svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
-                    reasonLabel.className = "text-xs font-bold uppercase tracking-wider mb-0.5 text-sky-700";
+                    reasonLabel.className = "text-xs font-bold tracking-wider mb-0.5 text-sky-700";
                     reasonText.className = "text-sm sm:text-base font-medium text-slate-700";
-                    
-                    nextBtn.className = "inline-flex items-center space-x-1.5 text-xs sm:text-sm font-bold px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 transition-all active:scale-95 cursor-pointer";
+
+                    prevBtn.className = "inline-flex items-center space-x-1.5 text-xs sm:text-sm font-bold px-4 py-2 min-h-[40px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all active:scale-95 cursor-pointer whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100";
+                    nextBtn.className = "inline-flex items-center space-x-1.5 text-xs sm:text-sm font-bold px-4 py-2 min-h-[40px] rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 transition-all active:scale-95 cursor-pointer whitespace-nowrap";
                     document.getElementById('btn-disguise').classList.add('ring-4', 'ring-sky-200', 'border-sky-500');
                 }
+            }
+        }
+
+        // ==========================================
+        // 5. 視覺小說播放器引擎
+        // ==========================================
+        const vnCrests = {
+            scales: `<svg class="w-8 h-8 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>`,
+            wave: `<svg class="w-8 h-8 text-sky-300" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15c2.483 0 4.345-1.5 6-3 1.655 1.5 3.517 3 6 3s4.345-1.5 6-3M3 19c2.483 0 4.345-1.5 6-3 1.655 1.5 3.517 3 6 3s4.345-1.5 6-3M12 4v5m0 0l-2-2m2 2l2-2"/></svg>`,
+            mirror: `<svg class="w-8 h-8 text-sky-200" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><ellipse cx="12" cy="11" rx="6" ry="8"/><path stroke-linecap="round" d="M9 21h6m-3-2v2m-2-11l4-3"/></svg>`,
+            sword: `<svg class="w-8 h-8 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v14m-4-4h8m-4 4v4m-2 0h4"/></svg>`,
+            crown: `<svg class="w-8 h-8 text-sky-300" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 17l2-9 6 4 6-4 2 9H4z"/></svg>`,
+            rain: `<svg class="w-8 h-8 text-sky-200" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16l-1 4m6-4l-1 4m6-4l-1 4M6 12a4 4 0 01-.5-7.97A5.5 5.5 0 0116.3 5.2 4 4 0 0118 13H6z"/></svg>`,
+            sun: `<svg class="w-8 h-8 text-amber-200" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 3v2m0 14v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M3 12h2m14 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>`,
+            teacup: `<svg class="w-8 h-8 text-amber-200" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10h11v4a5 5 0 01-5 5H10a5 5 0 01-5-5v-4zm11 1h2a2 2 0 010 4h-2M4 19h13"/></svg>`,
+            vision: `<svg class="w-8 h-8 text-sky-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`
+        };
+
+        function getSpeakerStyle(speaker) {
+            if (speaker === '芙寧娜') return 'bg-sky-500/20 text-sky-200 border-sky-400/45';
+            if (speaker === '芙卡洛斯') return 'bg-indigo-500/20 text-indigo-200 border-indigo-400/45';
+            if (speaker === '那維萊特') return 'bg-cyan-500/20 text-cyan-200 border-cyan-400/45';
+            return 'bg-amber-500/15 text-amber-200 border-amber-300/35';
+        }
+
+        function renderVnNode() {
+            const node = vnQueue[vnStepIndex];
+            if (!node) return;
+
+            document.getElementById('vn-chapter-label').textContent = node.chapter;
+            document.getElementById('vn-location-label').textContent = node.location;
+            document.getElementById('vn-scene-title').textContent = node.sceneTitle;
+            document.getElementById('vn-scene-mood').textContent = node.sceneMood;
+            document.getElementById('vn-crest-box').innerHTML = vnCrests[node.crest] || vnCrests.vision;
+            document.getElementById('vn-ambient-glow').style.background = node.glow;
+
+            const visualInner = document.getElementById('vn-visual-inner');
+            visualInner.classList.remove('vn-scene-fade');
+            void visualInner.offsetWidth;
+            visualInner.classList.add('vn-scene-fade');
+
+            const speakerBadge = document.getElementById('vn-speaker-badge');
+            speakerBadge.textContent = node.speaker;
+            speakerBadge.className = `px-3.5 py-1 rounded-md text-xs sm:text-sm font-bold tracking-wider border ${getSpeakerStyle(node.speaker)}`;
+            document.getElementById('vn-speaker-role').textContent = node.role;
+
+            const pct = Math.round(((vnStepIndex + 1) / vnQueue.length) * 100);
+            document.getElementById('vn-progress-bar').style.width = `${pct}%`;
+            document.getElementById('vn-counter').textContent = `${vnStepIndex + 1} / ${vnQueue.length}`;
+
+            const prevBtn = document.getElementById('vn-prev-btn');
+            prevBtn.disabled = vnStepIndex === 0;
+
+            // 記錄進對話紀錄（避免重複加入同一索引）
+            if (!vnHistory.some(item => item.key === `${vnStepIndex}-${node.id}`)) {
+                vnHistory.push({
+                    key: `${vnStepIndex}-${node.id}`,
+                    speaker: node.speaker,
+                    chapter: node.chapter,
+                    text: node.text
+                });
+            }
+
+            // 處理分支選擇顯示狀態
+            const choicesBox = document.getElementById('vn-choices-container');
+            choicesBox.innerHTML = '';
+            choicesBox.classList.add('hidden');
+            vnWaitingChoice = false;
+
+            const nextBtn = document.getElementById('vn-next-btn');
+            const nextLabel = document.getElementById('vn-next-label');
+            const isLast = vnStepIndex >= vnQueue.length - 1;
+            nextLabel.textContent = isLast && !node.choices ? '重頭再看一遍' : '下一句';
+            nextBtn.disabled = false;
+            nextBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+
+            // 啟動打字機效果
+            startTypewriter(node.text, () => {
+                if (node.choices && !node.choiceResolved) {
+                    showVnChoices(node);
+                }
+            });
+
+            // 依照場景同步調整歌劇院背景遮罩光影
+            const trialScrim = document.getElementById('trial-scrim');
+            if (node.crest === 'sun' || node.crest === 'teacup') {
+                trialScrim.className = "absolute inset-0 bg-gradient-to-b from-slate-950/55 via-amber-950/25 to-slate-950/70 transition-colors duration-500";
+            } else if (node.crest === 'mirror' || node.crest === 'rain' || node.crest === 'vision') {
+                trialScrim.className = "absolute inset-0 bg-gradient-to-b from-slate-950/70 via-sky-950/45 to-slate-950/80 transition-colors duration-500";
+            } else {
+                trialScrim.className = "absolute inset-0 bg-gradient-to-b from-slate-950/65 via-slate-950/45 to-slate-950/75 transition-colors duration-500";
+            }
+        }
+
+        function startTypewriter(text, onComplete) {
+            clearInterval(vnTypingTimer);
+            const dialogueEl = document.getElementById('vn-dialogue-text');
+            vnFullText = text;
+
+            const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (prefersReduced) {
+                vnIsTyping = false;
+                dialogueEl.textContent = text;
+                if (onComplete) onComplete();
+                return;
+            }
+
+            vnIsTyping = true;
+            let charIdx = 0;
+            dialogueEl.innerHTML = '<span class="vn-caret" aria-hidden="true"></span>';
+
+            vnTypingTimer = setInterval(() => {
+                charIdx += 1;
+                if (charIdx >= vnFullText.length) {
+                    clearInterval(vnTypingTimer);
+                    vnIsTyping = false;
+                    dialogueEl.textContent = vnFullText;
+                    if (onComplete) onComplete();
+                } else {
+                    dialogueEl.textContent = vnFullText.slice(0, charIdx);
+                    const caret = document.createElement('span');
+                    caret.className = 'vn-caret';
+                    caret.setAttribute('aria-hidden', 'true');
+                    dialogueEl.appendChild(caret);
+                }
+            }, 22);
+        }
+
+        function finishTypewriterNow() {
+            clearInterval(vnTypingTimer);
+            vnIsTyping = false;
+            document.getElementById('vn-dialogue-text').textContent = vnFullText;
+            const node = vnQueue[vnStepIndex];
+            if (node && node.choices && !node.choiceResolved) {
+                showVnChoices(node);
+            }
+        }
+
+        function showVnChoices(node) {
+            vnWaitingChoice = true;
+            const choicesBox = document.getElementById('vn-choices-container');
+            choicesBox.innerHTML = '';
+            choicesBox.classList.remove('hidden');
+
+            const nextBtn = document.getElementById('vn-next-btn');
+            nextBtn.disabled = true;
+            nextBtn.classList.add('opacity-40', 'cursor-not-allowed');
+
+            node.choices.forEach((choice, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = "w-full text-left px-4 py-3 min-h-[44px] rounded-xl bg-slate-900/90 hover:bg-amber-500/20 border border-amber-300/40 hover:border-amber-300 text-amber-100 text-xs sm:text-sm font-medium transition-all cursor-pointer shadow-md";
+                btn.textContent = `${idx + 1}. ${choice.label}`;
+                btn.onclick = () => selectVnChoice(choice);
+                choicesBox.appendChild(btn);
+            });
+        }
+
+        function selectVnChoice(choice) {
+            const currentNode = vnQueue[vnStepIndex];
+            currentNode.choiceResolved = true;
+            vnWaitingChoice = false;
+
+            vnHistory.push({
+                key: `${vnStepIndex}-choice-${Date.now()}`,
+                speaker: "你的回應",
+                chapter: currentNode.chapter,
+                text: choice.label
+            });
+
+            // 在目前節點後方插入角色回應節點
+            const replyNode = {
+                id: `${currentNode.id}-reply`,
+                chapter: currentNode.chapter,
+                location: currentNode.location,
+                sceneTitle: currentNode.sceneTitle,
+                sceneMood: currentNode.sceneMood,
+                crest: currentNode.crest,
+                glow: currentNode.glow,
+                speaker: choice.replySpeaker,
+                role: choice.replyRole,
+                text: choice.replyText
+            };
+
+            vnQueue.splice(vnStepIndex + 1, 0, replyNode);
+            vnStepIndex += 1;
+            renderVnNode();
+        }
+
+        function handleVnBoxClick() {
+            if (vnIsTyping) {
+                finishTypewriterNow();
+            } else if (!vnWaitingChoice) {
+                handleVnNextButton();
+            }
+        }
+
+        function handleVnNextButton() {
+            if (vnIsTyping) {
+                finishTypewriterNow();
+                return;
+            }
+            if (vnWaitingChoice) return;
+
+            if (vnStepIndex >= vnQueue.length - 1) {
+                restartVn();
+            } else {
+                vnStepIndex += 1;
+                renderVnNode();
+            }
+        }
+
+        function prevVnLine() {
+            clearInterval(vnTypingTimer);
+            vnIsTyping = false;
+            if (vnStepIndex > 0) {
+                vnStepIndex -= 1;
+                renderVnNode();
+            }
+        }
+
+        function restartVn() {
+            clearInterval(vnTypingTimer);
+            vnIsTyping = false;
+            vnWaitingChoice = false;
+            vnQueue = buildBaseVnQueue();
+            vnStepIndex = 0;
+            vnHistory = [];
+            renderVnNode();
+        }
+
+        function toggleVnLog(open) {
+            const modal = document.getElementById('vn-log-modal');
+            const list = document.getElementById('vn-log-list');
+            if (open) {
+                list.innerHTML = '';
+                if (vnHistory.length === 0) {
+                    const empty = document.createElement('p');
+                    empty.className = 'text-slate-400 text-center py-6';
+                    empty.textContent = '目前尚未開始閱讀後續劇情。';
+                    list.appendChild(empty);
+                } else {
+                    vnHistory.forEach(entry => {
+                        const row = document.createElement('div');
+                        row.className = 'pb-3 border-b border-slate-800/80 last:border-b-0';
+                        const meta = document.createElement('div');
+                        meta.className = 'text-xs font-bold text-amber-300 mb-1';
+                        meta.textContent = `${entry.speaker} · ${entry.chapter}`;
+                        const body = document.createElement('p');
+                        body.className = 'text-slate-200 leading-relaxed';
+                        body.textContent = entry.text;
+                        row.appendChild(meta);
+                        row.appendChild(body);
+                        list.appendChild(row);
+                    });
+                }
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
             }
         }
     </script>
